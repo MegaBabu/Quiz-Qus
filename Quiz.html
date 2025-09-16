@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Online Quiz App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .quiz-container {
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      width: 400px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+    }
+    h2 {
+      margin-bottom: 15px;
+    }
+    .options {
+      margin: 10px 0;
+    }
+    .options button {
+      display: block;
+      width: 100%;
+      margin: 5px 0;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      background: #e0e0e0;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .options button:hover {
+      background: #c5cae9;
+    }
+    .feedback {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+    .next-btn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background: #4caf50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      display: none;
+    }
+    .next-btn:hover {
+      background: #388e3c;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h2 id="question">Question text</h2>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn">Next</button>
+  </div>
+
+  <script>
+    // ✅ Const for fixed quiz data
+    const quizQuestions = [
+      {
+        id: 1,
+        question: "What does HTML stand for?",
+        options: ["Hyperlinks and Text Markup Language", "Home Tool Markup Language", "Hyper Text Markup Language", "HighText Machine Language"],
+        correctAnswer: 2
+      },
+      {
+        id: 2,
+        question: "Which programming language runs in the browser?",
+        options: ["Java", "C", "Python", "JavaScript"],
+        correctAnswer: 3
+      },
+      {
+        id: 3,
+        question: "What does CSS stand for?",
+        options: ["Creative Style Sheets", "Cascading Style Sheets", "Colorful Style Sheets", "Computer Style Sheets"],
+        correctAnswer: 1
+      }
+    ];
+
+    let currentQuestionIndex = 0; // ✅ let: changing state
+    let score = 0; // ✅ Number
+    let userAnswers = []; // ✅ Array to track user answers
+
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function loadQuestion() {
+      const currentQ = quizQuestions[currentQuestionIndex];
+      questionEl.textContent = currentQ.question;
+      optionsEl.innerHTML = "";
+      feedbackEl.textContent = "";
+      nextBtn.style.display = "none";
+
+      currentQ.options.forEach((option, index) => {
+        let btn = document.createElement("button");
+        btn.textContent = option;
+        btn.onclick = () => selectAnswer(index);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function selectAnswer(selectedIndex) {
+      let currentQ = quizQuestions[currentQuestionIndex];
+      
+      // ✅ Boolean check
+      let isCorrect = selectedIndex === currentQ.correctAnswer;
+
+      // ✅ Null for unanswered initially
+      let answer = selectedIndex !== undefined ? selectedIndex : null;
+      userAnswers[currentQuestionIndex] = answer;
+
+      if (isCorrect) {
+        feedbackEl.textContent = "✅ Correct!";
+        feedbackEl.style.color = "green";
+        score++; // ✅ Mathematical operator
+      } else {
+        feedbackEl.textContent = "❌ Wrong! Correct answer: " + currentQ.options[currentQ.correctAnswer];
+        feedbackEl.style.color = "red";
+      }
+
+      nextBtn.style.display = "block";
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < quizQuestions.length) {
+        loadQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    function showResults() {
+      questionEl.textContent = "Quiz Completed!";
+      optionsEl.innerHTML = "";
+      feedbackEl.textContent = `🎉 Your Score: ${score} / ${quizQuestions.length}`;
+      nextBtn.style.display = "none";
+    }
+
+    // ✅ var for legacy demonstration
+    function legacyMessage() {
+      if (true) {
+        var message = "This shows function scope with var!";
+      }
+      console.log(message); // Accessible due to var hoisting
+    }
+    legacyMessage();
+
+    // Start quiz
+    loadQuestion();
+  </script>
+</body>
+</html>
